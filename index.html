@@ -171,5 +171,231 @@ document.getElementById('hazard').innerHTML=`<h3>Consequence: ${a[0]}</h3><p>Saf
 r.oninput=f.oninput=update;
 update();compare();safety();
 </script>
+ 
+<style>
+.lab-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lab-unit{text-align:center;background:#102028;border-radius:14px;padding:12px}
+.lab-unit svg{background:#102028}
+.lab-unit h3{color:#f2b84b}
+.lab-vapor{animation:vapor 2.5s linear infinite}
+.lab-liquid{animation:liquid 3s linear infinite}
+@keyframes vapor{
+from{transform:translateY(90px);opacity:0}
+20%{opacity:1}
+80%{opacity:1}
+to{transform:translateY(-90px);opacity:0}
+}
+@keyframes liquid{
+from{transform:translateY(-90px);opacity:0}
+20%{opacity:1}
+80%{opacity:1}
+to{transform:translateY(90px);opacity:0}
+}
+.lab-flood{transition:height .4s,y .4s;fill:#e76f51;opacity:.45}
+.lab-note{padding:14px;background:#223b44;border-radius:8px;margin-top:12px}
+.lab-bar{height:18px;border-radius:5px;margin:8px 0 18px}
+</style>
+
+<section id="column-lab" style="max-width:952px;margin:20px auto">
+<small>INTERACTIVE ENGINEERING EXPERIENCE</small>
+<h2>05 / Virtual Column Lab</h2>
+<p>Same separation. Different internals.</p>
+
+<div class="lab-columns">
+<div class="lab-unit">
+<h3>Tray Column</h3>
+<svg id="trayVisual" viewBox="0 0 160 310"></svg>
+<p>Stagewise vapor-liquid contact</p>
+</div>
+<div class="lab-unit">
+<h3>Packed Column</h3>
+<svg id="packVisual" viewBox="0 0 160 310"></svg>
+<p>Continuous vapor-liquid contact</p>
+</div>
+</div>
+
+<p>Orange: rising vapor | Blue: descending liquid</p>
+
+<h3>Design your column</h3>
+<p>Design basis: 14 theoretical contacting stages.</p>
+
+<label>Overall tray efficiency:
+<b id="effValue">51.99%</b></label>
+<input id="labEff" type="range" min="30" max="90"
+step="0.01" value="51.99">
+
+<label>HETP:
+<b id="hetpValue">0.45 m</b></label>
+<input id="labHetp" type="range" min="0.2" max="0.9"
+step="0.01" value="0.45">
+
+<div class="grid">
+<div class="metric">
+<b id="trayCount">27</b>Actual trays
+</div>
+<div class="metric">
+<b id="trayHeight">20.36 m</b>Tray shell height
+</div>
+<div class="metric">
+<b id="packHeight">6.30 m</b>Packed bed height
+</div>
+</div>
+
+<p>Tray count = ceil(14 / efficiency).</p>
+<p>Tray shell height = (N - 1) x 0.61 + 4.5 m.</p>
+<p>Packed bed height = 14 x HETP.</p>
+<p>Shell height and packed bed height are not directly equivalent.</p>
+
+<button onclick="resetLab()">Reset project design</button>
+
+<h3>Explore Flooding</h3>
+<p>Increase the illustrative hydraulic loading and observe liquid accumulation.</p>
+
+<label>Relative loading:
+<b id="loadValue">70%</b></label>
+<input id="labLoad" type="range" min="30" max="120"
+step="1" value="70">
+
+<div class="lab-note" id="floodMessage"></div>
+<p>This animation is conceptual, not a hydraulic prediction or operating safety limit.</p>
+
+<h3>Pressure Drop Comparison</h3>
+<p>Original Aspen HYSYS internals rating.</p>
+
+<b>Sieve trays: 99.09 mbar</b>
+<div class="lab-bar" style="background:#e9a04b;width:100%"></div>
+
+<b>Pall rings: 24.87 mbar</b>
+<div class="lab-bar" style="background:#38b9aa;width:25.1%"></div>
+
+<div class="metric">
+<b>74.9%</b>
+Reduction in rated section pressure drop
+</div>
+
+<p>The HYSYS tray rating uses 14 ideal trays, rather than the 27 physical trays estimated by the efficiency correlation.</p>
+
+<h3>Choose Your Column</h3>
+<p>You are the process engineer. Which design would you recommend?</p>
+
+<select id="labChoice" onchange="chooseColumn()">
+<option value="0">Clean ethanol-water service</option>
+<option value="1">Fouling-prone feed</option>
+<option value="2">Low pressure drop required</option>
+<option value="3">Frequent inspection and cleaning</option>
+<option value="4">Very low liquid flow</option>
+</select>
+
+<div class="lab-note" id="choiceResult"></div>
+
+<h3>Our Engineering Decision</h3>
+<div class="metric">
+<b>Packed Column</b>
+38 mm metal Pall rings
+</div>
+<p>For our clean ethanol-water separation, packing is recommended because of its lower rated pressure drop and expected lower liquid inventory.</p>
+<p>Final design requires vendor HETP confirmation, suitable liquid distribution and consistent hydraulic rating.</p>
+
+<small>Source: CHE 306 Design Project Report, Sections 3.6, 3.7, 4.6 and 5.4.</small>
+</section>
+
+<script>
+function updateLab(){
+const e=+document.getElementById('labEff').value;
+const h=+document.getElementById('labHetp').value;
+const load=+document.getElementById('labLoad').value;
+const n=Math.ceil(14/(e/100));
+
+document.getElementById('effValue').textContent=e.toFixed(2)+'%';
+document.getElementById('hetpValue').textContent=h.toFixed(2)+' m';
+document.getElementById('trayCount').textContent=n;
+document.getElementById('trayHeight').textContent=((n-1)*.61+4.5).toFixed(2)+' m';
+document.getElementById('packHeight').textContent=(14*h).toFixed(2)+' m';
+document.getElementById('loadValue').textContent=load+'%';
+
+drawLab('trayVisual',n,false,load,h);
+drawLab('packVisual',n,true,load,h);
+
+const msg=document.getElementById('floodMessage');
+
+if(load>=100){
+msg.style.color='#ff8b7b';
+msg.textContent='Illustrative flooding: rising vapor restricts downward liquid flow, increasing liquid accumulation and pressure drop.';
+}else if(load>=85){
+msg.style.color='#f2b84b';
+msg.textContent='Approaching capacity: hydraulic margin decreases as loading increases.';
+}else{
+msg.style.color='#58d6b0';
+msg.textContent='Normal illustrative flow: vapor rises while liquid descends.';
+}
+}
+
+function drawLab(id,n,packed,load,h){
+let s='<rect x="35" y="25" width="90" height="260" rx="30" fill="#1b3944" stroke="#91b5c0" stroke-width="2"/>';
+
+s+='<defs><clipPath id="'+id+'clip"><rect x="37" y="27" width="86" height="256" rx="28"/></clipPath></defs>';
+
+s+='<g clip-path="url(#'+id+'clip)">';
+
+if(packed){
+let rows=Math.round(h*38);
+for(let i=0;i<rows;i++){
+for(let j=0;j<5;j++){
+let x=44+j*17;
+let y=250-i*5;
+s+='<ellipse cx="'+x+'" cy="'+y+'" rx="6" ry="3" fill="none" stroke="#9db9b9" transform="rotate('+((i+j)%2?40:-40)+' '+x+' '+y+')"/>';
+}
+}
+}else{
+for(let i=0;i<n;i++){
+let y=48+i*210/(n-1);
+s+='<path d="M38 '+y+' H122" stroke="#a4bdc4" stroke-width="1.5"/>';
+s+='<rect x="39" y="'+(y-3)+'" width="82" height="3" fill="#38aee8" opacity=".65"/>';
+}
+}
+
+let flood=Math.max(0,load-85)*5;
+s+='<rect class="lab-flood" x="37" y="'+(283-flood)+'" width="86" height="'+flood+'"/>';
+
+for(let i=0;i<10;i++){
+let x=47+(i%4)*20;
+let y=70+i*18;
+s+='<circle class="lab-vapor" cx="'+x+'" cy="'+y+'" r="3" fill="#f2b84b" style="animation-delay:-'+(i*.24)+'s"/>';
+s+='<circle class="lab-liquid" cx="'+(x+7)+'" cy="'+y+'" r="2.5" fill="#38aee8" style="animation-delay:-'+(i*.29)+'s"/>';
+}
+
+s+='</g>';
+s+='<text x="80" y="15" text-anchor="middle" fill="#f2b84b" font-size="11">Vapor out</text>';
+s+='<text x="80" y="302" text-anchor="middle" fill="#38aee8" font-size="11">Liquid out</text>';
+
+document.getElementById(id).innerHTML=s;
+}
+
+function resetLab(){
+document.getElementById('labEff').value=51.99;
+document.getElementById('labHetp').value=.45;
+document.getElementById('labLoad').value=70;
+updateLab();
+}
+
+function chooseColumn(){
+const answers=[
+'PACKED: Suitable for clean service with low pressure drop.',
+'TRAY: Generally easier to inspect and clean when fouling is expected.',
+'PACKED: Often preferred when pressure drop is a major concern.',
+'TRAY: Accessible internals simplify inspection and maintenance.',
+'CHECK BOTH: Packing requires adequate wetting; trays also have minimum hydraulic loading requirements.'
+];
+document.getElementById('choiceResult').textContent=answers[document.getElementById('labChoice').value];
+}
+
+['labEff','labHetp','labLoad'].forEach(id=>{
+document.getElementById(id).addEventListener('input',updateLab);
+});
+
+updateLab();
+chooseColumn();
+</script>
+
 </body>
 </html>
