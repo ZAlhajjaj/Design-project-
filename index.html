@@ -1,96 +1,230 @@
- <!DOCTYPE html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Beyond Distillation | CHE 306</title>
+<title>Beyond Distillation | CHE306</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101e25;color:#eef4ef;font:16px system-ui}
-main,header{max-width:1000px;margin:auto;padding:24px}
-h1{font-size:48px;line-height:1}
-h2{color:#f2b84b}
-p{color:#b9c9cc;line-height:1.6}
-section{background:#192c34;border:1px solid #38505a;border-radius:16px;padding:20px;margin:18px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-.metric{background:#223b44;padding:16px;border-radius:10px}
-.metric b{display:block;font-size:25px;color:#f2b84b}
-input{width:100%;accent-color:#f2b84b}
-button,select{padding:12px;background:#f2b84b;color:#102028;border:0;border-radius:7px;font:inherit;max-width:100%}
-svg{width:100%;background:#f8f6ee;border-radius:10px}
+:root{--gold:#efbd65;--blue:#65c9ef;--green:#65d6b5}
+body{margin:0;background:#0b1921;color:#edf5f6;font:15px system-ui}
+header,main,nav,footer{max-width:1100px;margin:auto;padding:22px}
+header{padding-top:40px}
+h1{font-size:clamp(35px,7vw,65px);letter-spacing:-2px;margin:12px 0}
+h2{font-size:26px;color:var(--gold)}
+h3{color:var(--gold)}
+p{line-height:1.65;color:#b7cbd3}
+small{color:#91aeb9;letter-spacing:1px}
+nav{display:flex;gap:8px;overflow:auto;position:sticky;top:0;background:#0b1921;z-index:10}
+button,select{font:inherit;border:1px solid #36525e;border-radius:9px;padding:12px;background:#203945;color:white;cursor:pointer}
+button.active,button:hover{background:var(--gold);color:#102028}
+nav button{white-space:nowrap}
+section{display:none}
+section.active{display:block}
+.panel{background:#142b36;border:1px solid #2c4854;border-radius:16px;padding:20px;margin:15px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+.metric{padding:16px;background:#203b47;border-radius:12px;color:#b7cbd3}
+.metric b{display:block;font-size:25px;color:var(--gold);margin-bottom:5px}
+input[type=range]{width:100%;accent-color:var(--gold);margin:14px 0 25px}
+svg{width:100%;display:block}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.unit{background:#0b202a;border-radius:12px;padding:10px;text-align:center}
+.bar{height:16px;border-radius:6px;margin:8px 0 20px}
 table{width:100%;border-collapse:collapse}
-td,th{text-align:left;padding:12px 4px;border-bottom:1px solid #38505a}
+td,th{padding:13px 6px;text-align:left;border-bottom:1px solid #36525e}
+.note{background:#203b47;padding:15px;border-radius:10px;margin:12px 0;line-height:1.6}
+.vapor{animation:rise 2.5s linear infinite}
+.liquid{animation:fall 3s linear infinite}
+@keyframes rise{from{transform:translateY(100px);opacity:0}20%,80%{opacity:1}to{transform:translateY(-100px);opacity:0}}
+@keyframes fall{from{transform:translateY(-100px);opacity:0}20%,80%{opacity:1}to{transform:translateY(100px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.vapor,.liquid{animation:none}}
+.answer{display:block;width:100%;margin:8px 0;text-align:left}
+footer{color:#91aeb9;border-top:1px solid #36525e}
 </style>
 </head>
 <body>
 <header>
-<small>KFUPM | CHE 306 | TERM 261</small>
-<h1>Beyond Distillation<span style="color:#f2b84b">.</span></h1>
-<p>Two designs. One separation. Which would you choose?</p>
+<small>KFUPM / CHE 306 / TERM 261</small>
+<h1>Beyond Distillation<span style="color:#efbd65">.</span></h1>
+<p>Two designs. One separation. Explore the engineering behind ethanol recovery.</p>
+</header>
+<nav id="nav">
+<button class="active" onclick="tab('overview',this)">Overview</button>
+<button onclick="tab('simulator',this)">Simulator</button>
+<button onclick="tab('lab',this)">Column Lab</button>
+<button onclick="tab('flooding',this)">Flooding</button>
+<button onclick="tab('validation',this)">Validation</button>
+<button onclick="tab('safety',this)">Safety Quiz</button>
+</nav>
+<main>
+
+<section id="overview" class="active">
+<h2>01 / The Separation</h2>
 <div class="grid">
 <div class="metric"><b>98.92%</b>Ethanol recovery</div>
-<div class="metric"><b>85.09%</b>HYSYS purity (mol%)</div>
-<div class="metric"><b>74.9%</b>Lower rated pressure drop with packing</div>
+<div class="metric"><b>85.09%</b>HYSYS purity</div>
+<div class="metric"><b>500</b>Feed kmol/h</div>
+<div class="metric"><b>74.9%</b>Rated pressure drop reduction</div>
 </div>
-</header>
-<main>
-<section>
-<h2>01 / Interactive Design Simulator</h2>
-<p>Ethanol-water separation at 1 atm. Saturated liquid feed with 30 mol% ethanol. Product targets: 85 and 0.5 mol% ethanol.</p>
+<div class="panel">
+<h3>From mixture to valuable solvent</h3>
+<svg viewBox="0 0 340 300">
+<rect x="130" y="55" width="75" height="190" rx="24" fill="#203b47" stroke="#65c9ef" stroke-width="2"/>
+<path d="M135 85H200 M135 110H200 M135 135H200 M135 160H200 M135 185H200 M135 210H200" stroke="#91aeb9"/>
+<path d="M15 150H130" stroke="#65d6b5" stroke-width="3"/>
+<path d="M167 55V25H265V95H205" fill="none" stroke="#65c9ef" stroke-width="3"/>
+<path d="M265 55H330" stroke="#65c9ef" stroke-width="3"/>
+<path d="M167 245V275H320" fill="none" stroke="#efbd65" stroke-width="3"/>
+<g fill="#edf5f6" font-size="10">
+<text x="15" y="130">Feed: 500 kmol/h</text>
+<text x="15" y="142">30 mol% ethanol</text>
+<text x="235" y="15">Condenser</text>
+<text x="275" y="45">Distillate</text>
+<text x="220" y="70">85 mol%</text>
+<text x="218" y="263">Bottoms: 0.5 mol%</text>
+<text x="170" y="290">Reboiler</text>
+</g>
+</svg>
+<p>Continuous distillation at atmospheric pressure. Saturated liquid feed, total condenser and partial reboiler.</p>
+<button onclick="document.querySelectorAll('#nav button')[1].click()">Explore the simulator</button>
+</div>
+<div class="panel">
+<h3>Meet the team</h3>
+<p>Raneem Altalhi · Zahra Alhajjaj · Rawan Alotaibi · Arwa Alshehri</p>
+<p>Instructor: Dr. Basim Abussaud</p>
+</div>
+</section>
+
+<section id="simulator">
+<h2>02 / Design Simulator</h2>
+<div class="panel">
+<h3>McCabe–Thiele Explorer</h3>
 <label>Reflux ratio: <b id="rv"></b></label>
-<input id="r" type="range" min="1" max="10" step="0.1" value="4">
+<input id="r" type="range" min="1" max="10" step=".1" value="4">
 <label>Feed flow: <b id="fv"></b> kmol/h</label>
 <input id="f" type="range" min="100" max="900" step="25" value="500">
-<button onclick="r.value=4;f.value=500;update()">Reset design</button>
-<p id="status"></p>
-<svg id="plot" viewBox="0 0 540 500"></svg>
-<p>Blue: VLE | Orange: Rectifying | Green: Stripping | Purple: Feed | Red: Stages</p>
+<button onclick="r.value=4;f.value=500;simulate()">Reset design</button>
+<div class="note" id="status"></div>
+<svg id="plot" viewBox="0 0 540 500" style="background:#f6f5ef;border-radius:12px"></svg>
+<p>Blue: equilibrium · Orange: rectifying · Green: stripping · Purple: feed · Red: stages</p>
 <div class="grid" id="metrics"></div>
-<p>Based on Wankat VLE data, constant molar overflow and fixed stream enthalpies. Changed cases are hand-model estimates, not new HYSYS simulations.</p>
+<p>Fixed product targets: 85 and 0.5 mol% ethanol. Changing feed flow alone does not change the theoretical stage requirement under CMO.</p>
+<small>Hand-model sensitivity estimates, not new HYSYS runs.</small>
+</div>
 </section>
-<section>
-<h2>02 / Tray vs. Packed</h2>
-<select id="basis" onchange="compare()">
-<option>HYSYS rating</option>
-<option>Hand calculations</option>
+
+<section id="lab">
+<h2>03 / Virtual Column Lab</h2>
+<div class="panel">
+<div class="columns">
+<div class="unit">
+<h3>Tray</h3>
+<svg id="tray" viewBox="0 0 160 310"></svg>
+<p>Stagewise contact</p>
+</div>
+<div class="unit">
+<h3>Packed</h3>
+<svg id="packed" viewBox="0 0 160 310"></svg>
+<p>Continuous contact</p>
+</div>
+</div>
+<p>Orange = vapor rising. Blue = liquid descending.</p>
+<h3>Design your internals</h3>
+<p>14 theoretical contacting stages, excluding the reboiler.</p>
+<label>Tray efficiency: <b id="ev"></b></label>
+<input id="eff" type="range" min="30" max="90" step=".01" value="51.99">
+<label>HETP: <b id="hv"></b></label>
+<input id="hetp" type="range" min=".2" max=".9" step=".01" value=".45">
+<div class="grid" id="labMetrics"></div>
+<p>Tray shell height includes spacing and allowances. Packed height represents the active bed only.</p>
+<button onclick="eff.value=51.99;hetp.value=.45;labUpdate()">Reset design</button>
+</div>
+<div class="panel">
+<h3>Pressure drop</h3>
+<p>Sieve trays — 99.09 mbar</p>
+<div class="bar" style="background:#efbd65;width:100%"></div>
+<p>Pall rings — 24.87 mbar</p>
+<div class="bar" style="background:#65d6b5;width:25.1%"></div>
+<div class="metric"><b>74.9%</b>Lower rated pressure drop with packing</div>
+<p>HYSYS rating uses 14 ideal trays, not 27 physical trays.</p>
+</div>
+<div class="panel">
+<h3>Choose your column</h3>
+<select id="choice" onchange="choose()">
+<option value="0">Clean ethanol-water feed</option>
+<option value="1">Fouling-prone feed</option>
+<option value="2">Low pressure drop required</option>
+<option value="3">Frequent cleaning</option>
+<option value="4">Very low liquid flow</option>
 </select>
-<div id="comparison"></div>
-<p>Recommended: 38 mm metal Pall rings for clean ethanol-water service. Confirm HETP with vendor data.</p>
+<div class="note" id="decision"></div>
+</div>
 </section>
-<section>
-<h2>03 / Simulation Validation</h2>
-<table>
-<tr><th>Parameter</th><th>Hand</th><th>HYSYS</th></tr>
-<tr><td>Distillate (kmol/h)</td><td>174.56</td><td>174.4</td></tr>
-<tr><td>Purity (mol%)</td><td>85.00</td><td>85.09</td></tr>
-<tr><td>Condenser (kW)</td><td>9428</td><td>9442</td></tr>
-<tr><td>Reboiler (kW)</td><td>9525</td><td>9550</td></tr>
-</table>
-<p>NRTL property package. Energy duty deviations below 0.3%.</p>
+
+<section id="flooding">
+<h2>04 / Hydraulic Challenge</h2>
+<div class="panel">
+<h3>Can you overload the column?</h3>
+<label>Illustrative hydraulic loading: <b id="lv"></b></label>
+<input id="load" type="range" min="30" max="120" value="70">
+<div class="columns">
+<div class="unit"><h3>Tray</h3><svg id="ftray" viewBox="0 0 160 310"></svg></div>
+<div class="unit"><h3>Packed</h3><svg id="fpack" viewBox="0 0 160 310"></svg></div>
+</div>
+<div class="note" id="floodStatus"></div>
+<button onclick="load.value=70;floodUpdate()">Reset loading</button>
+<p>Conceptual demonstration only. The slider is not a validated flooding correlation or safe operating limit.</p>
+</div>
 </section>
-<section>
-<h2>04 / Safety Challenge</h2>
-<p>What happens when operating conditions change?</p>
-<select id="scenario" onchange="safety()">
-<option>Condenser cooling failure</option>
-<option>High differential pressure</option>
-<option>Low reflux flow</option>
-<option>Low reboiler level</option>
-<option>Overhead leak</option>
+
+<section id="validation">
+<h2>05 / Hand vs. HYSYS</h2>
+<div class="panel">
+<h3>Compare design results</h3>
+<select id="basis" onchange="validate()">
+<option value="0">Process performance</option>
+<option value="1">Column diameters</option>
+<option value="2">HYSYS internals rating</option>
 </select>
-<div id="hazard"></div>
-<p>Educational scenarios only.</p>
+<div id="validationTable"></div>
+</div>
+<div class="panel">
+<h3>Our engineering recommendation</h3>
+<div class="metric"><b>Packed Column</b>38 mm metal Pall rings</div>
+<p>Recommended for clean ethanol-water service because of lower rated pressure drop and expected lower liquid inventory.</p>
+<p>Confirm HETP using vendor data and reconcile hydraulic pressure drop with the equilibrium model before final design.</p>
+</div>
 </section>
-<section>
-<h2>Project Team</h2>
-<p>Raneem Altalhi<br>Zahra Alhajjaj<br>Rawan Alotaibi<br>Arwa Alshehri</p>
-<p>Instructor: Dr. Basim Abussaud</p>
-<p>Source: CHE 306 Design Project Report and Wankat, Separation Process Engineering, 3rd ed., Table 2-1.</p>
+
+<section id="safety">
+<h2>06 / Safety Challenge</h2>
+<div class="panel">
+<small id="progress"></small>
+<h3 id="question"></h3>
+<div id="answers"></div>
+<div class="note" id="feedback">Select your answer.</div>
+<button id="next" onclick="nextQuestion()" disabled>Next question</button>
+<button onclick="restart()">Restart quiz</button>
+</div>
 </section>
+
 </main>
+<footer>
+Beyond Distillation · CHE 306<br>
+Source: CHE306 Design Project Report; Wankat, Separation Process Engineering, 3rd ed., Table 2-1.
+<p>Educational design tool. Not intended for plant operation.</p>
+</footer>
 <script>
-const r=document.getElementById('r');
-const f=document.getElementById('f');
+const $=id=>document.getElementById(id);
+function tab(id,btn){
+document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+$(id).classList.add('active');
+btn.classList.add('active');
+window.scrollTo(0,0);
+}
+const r=$('r'),f=$('f'),eff=$('eff'),hetp=$('hetp'),load=$('load');
 const xs=[0,.019,.0721,.0966,.1238,.1661,.2337,.2608,.3273,.3965,.5198,.5732,.6763,.7472,.8943,1];
 const ys=[0,.17,.3891,.4375,.4704,.5089,.5445,.558,.5826,.6122,.6599,.6841,.7385,.7815,.8943,1];
 function interp(t,a,b){
@@ -98,17 +232,19 @@ let i=1;
 while(i<a.length-1&&t>a[i])i++;
 return b[i-1]+(t-a[i-1])*(b[i]-b[i-1])/(a[i]-a[i-1]);
 }
+function cards(a){
+return a.map(v=>`<div class="metric"><b>${v[1]}</b>${v[0]}</div>`).join('');
+}
 const X=x=>55+420*x,Y=y=>450-420*y;
 function line(a,b,c,d,color,w=2){
 return `<line x1="${X(a)}" y1="${Y(b)}" x2="${X(c)}" y2="${Y(d)}" stroke="${color}" stroke-width="${w}"/>`;
 }
-function update(){
-let R=+r.value,F=+f.value;
-let D=F*.295/.845,B=F-D,V=(R+1)*D,L=R*D;
+function simulate(){
+let R=+r.value,F=+f.value,D=F*.295/.845,B=F-D,V=(R+1)*D,L=R*D;
 let rect=x=>(R*x+.85)/(R+1);
 let strip=x=>((L+F)*x-B*.005)/V;
-document.getElementById('rv').textContent=R.toFixed(1);
-document.getElementById('fv').textContent=F;
+$('rv').textContent=R.toFixed(1);
+$('fv').textContent=F;
 let s='';
 for(let i=0;i<=10;i++){
 let t=i/10;
@@ -116,7 +252,7 @@ s+=line(t,0,t,1,'#ddd',1)+line(0,t,1,t,'#ddd',1);
 s+=`<text x="${X(t)}" y="468" text-anchor="middle" font-size="11">${t.toFixed(1)}</text>`;
 s+=`<text x="45" y="${Y(t)+4}" text-anchor="end" font-size="11">${t.toFixed(1)}</text>`;
 }
-s+=line(0,0,1,1,'#777',1);
+s+=line(0,0,1,1,'#888',1);
 for(let i=1;i<xs.length;i++)s+=line(xs[i-1],ys[i-1],xs[i],ys[i],'#1565a8',3);
 s+=line(.3,rect(.3),.85,.85,'#d87916');
 s+=line(.005,.005,.3,rect(.3),'#20854b');
@@ -135,267 +271,137 @@ s+=line(nx,y,nx,ny,'#b62e40',1.5);
 x=nx;y=ny;
 }}
 let ok=feasible&&x<=.005;
-document.getElementById('plot').innerHTML=s+'<text x="265" y="490" text-anchor="middle" font-size="13">Liquid ethanol mole fraction</text><text transform="translate(13 240) rotate(-90)" text-anchor="middle" font-size="13">Vapor ethanol mole fraction</text>';
-document.getElementById('status').textContent=ok?'Feasible separation under the hand model.':'Target not reached. Increase reflux.';
+$('plot').innerHTML=s+'<text x="265" y="490" text-anchor="middle" font-size="13">Liquid ethanol mole fraction</text><text transform="translate(13 240) rotate(-90)" text-anchor="middle" font-size="13">Vapor ethanol mole fraction</text>';
+$('status').textContent=ok?'Feasible separation under the hand model.':'Target not reached. Increase reflux.';
 let qc=V*38888/3600;
 let qr=qc+(D*5687+B*5572-F*4912)/3600;
-let vals=[
+$('metrics').innerHTML=cards([
 ['Distillate',D.toFixed(2)+' kmol/h'],
 ['Bottoms',B.toFixed(2)+' kmol/h'],
-['Recovery',(100*D*.85/(F*.3)).toFixed(2)+'%'],
-['Equilibrium stages incl. reboiler',ok?n:'N/A'],
+['Target recovery',(100*D*.85/(F*.3)).toFixed(2)+'%'],
+['Equilibrium stages',ok?n:'N/A'],
 ['Feed stage',ok?feed:'N/A'],
 ['Actual trays',ok?Math.ceil((n-1)/.5199):'N/A'],
 ['Packing height',ok?((n-1)*.45).toFixed(2)+' m':'N/A'],
 ['Condenser duty',ok?qc.toFixed(0)+' kW':'N/A'],
 ['Reboiler duty',ok?qr.toFixed(0)+' kW':'N/A']
-];
-document.getElementById('metrics').innerHTML=vals.map(([a,b])=>`<div class="metric"><b>${b}</b>${a}</div>`).join('');
+]);
 }
-function compare(){
-let h=document.getElementById('basis').selectedIndex===0;
-document.getElementById('comparison').innerHTML=h?
-'<table><tr><th>Metric</th><th>Tray</th><th>Packed</th></tr><tr><td>Diameter</td><td>2.353 m</td><td>2.116 m</td></tr><tr><td>Rated height</td><td>8.534 m</td><td>6.30 m</td></tr><tr><td>Pressure drop</td><td>99.09 mbar</td><td>24.87 mbar</td></tr><tr><td>Loading</td><td>70%</td><td>80%</td></tr></table><p>Rating uses 14 ideal trays, not 27 actual trays.</p>':
-'<table><tr><th>Metric</th><th>Tray</th><th>Packed</th></tr><tr><td>Diameter</td><td>2.21 m</td><td>2.70 m</td></tr><tr><td>Height</td><td>20.4 m total</td><td>6.30 m bed</td></tr><tr><td>Contacting</td><td>27 trays</td><td>14 equivalent stages</td></tr></table><p>Different packing factors were used in hand and HYSYS sizing. Total shell and bed heights are not directly comparable.</p>';
-}
-function safety(){
-let a=[
-['Vapor accumulation and high pressure','Cooling-flow alarm, heat-input trip and pressure relief'],
-['Flooding and entrainment','Differential-pressure alarm and load control'],
-['Off-specification distillate','Low-flow alarm'],
-['Dry heating and equipment damage','Low-level alarm and heat-input trip'],
-['Flammable ethanol vapor release','Leak detection, ventilation and ignition control']
-][document.getElementById('scenario').selectedIndex];
-document.getElementById('hazard').innerHTML=`<h3>Consequence: ${a[0]}</h3><p>Safeguards: ${a[1]}</p>`;
-}
-r.oninput=f.oninput=update;
-update();compare();safety();
-</script>
- 
-<style>
-.lab-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.lab-unit{text-align:center;background:#102028;border-radius:14px;padding:12px}
-.lab-unit svg{background:#102028}
-.lab-unit h3{color:#f2b84b}
-.lab-vapor{animation:vapor 2.5s linear infinite}
-.lab-liquid{animation:liquid 3s linear infinite}
-@keyframes vapor{
-from{transform:translateY(90px);opacity:0}
-20%{opacity:1}
-80%{opacity:1}
-to{transform:translateY(-90px);opacity:0}
-}
-@keyframes liquid{
-from{transform:translateY(-90px);opacity:0}
-20%{opacity:1}
-80%{opacity:1}
-to{transform:translateY(90px);opacity:0}
-}
-.lab-flood{transition:height .4s,y .4s;fill:#e76f51;opacity:.45}
-.lab-note{padding:14px;background:#223b44;border-radius:8px;margin-top:12px}
-.lab-bar{height:18px;border-radius:5px;margin:8px 0 18px}
-</style>
-
-<section id="column-lab" style="max-width:952px;margin:20px auto">
-<small>INTERACTIVE ENGINEERING EXPERIENCE</small>
-<h2>05 / Virtual Column Lab</h2>
-<p>Same separation. Different internals.</p>
-
-<div class="lab-columns">
-<div class="lab-unit">
-<h3>Tray Column</h3>
-<svg id="trayVisual" viewBox="0 0 160 310"></svg>
-<p>Stagewise vapor-liquid contact</p>
-</div>
-<div class="lab-unit">
-<h3>Packed Column</h3>
-<svg id="packVisual" viewBox="0 0 160 310"></svg>
-<p>Continuous vapor-liquid contact</p>
-</div>
-</div>
-
-<p>Orange: rising vapor | Blue: descending liquid</p>
-
-<h3>Design your column</h3>
-<p>Design basis: 14 theoretical contacting stages.</p>
-
-<label>Overall tray efficiency:
-<b id="effValue">51.99%</b></label>
-<input id="labEff" type="range" min="30" max="90"
-step="0.01" value="51.99">
-
-<label>HETP:
-<b id="hetpValue">0.45 m</b></label>
-<input id="labHetp" type="range" min="0.2" max="0.9"
-step="0.01" value="0.45">
-
-<div class="grid">
-<div class="metric">
-<b id="trayCount">27</b>Actual trays
-</div>
-<div class="metric">
-<b id="trayHeight">20.36 m</b>Tray shell height
-</div>
-<div class="metric">
-<b id="packHeight">6.30 m</b>Packed bed height
-</div>
-</div>
-
-<p>Tray count = ceil(14 / efficiency).</p>
-<p>Tray shell height = (N - 1) x 0.61 + 4.5 m.</p>
-<p>Packed bed height = 14 x HETP.</p>
-<p>Shell height and packed bed height are not directly equivalent.</p>
-
-<button onclick="resetLab()">Reset project design</button>
-
-<h3>Explore Flooding</h3>
-<p>Increase the illustrative hydraulic loading and observe liquid accumulation.</p>
-
-<label>Relative loading:
-<b id="loadValue">70%</b></label>
-<input id="labLoad" type="range" min="30" max="120"
-step="1" value="70">
-
-<div class="lab-note" id="floodMessage"></div>
-<p>This animation is conceptual, not a hydraulic prediction or operating safety limit.</p>
-
-<h3>Pressure Drop Comparison</h3>
-<p>Original Aspen HYSYS internals rating.</p>
-
-<b>Sieve trays: 99.09 mbar</b>
-<div class="lab-bar" style="background:#e9a04b;width:100%"></div>
-
-<b>Pall rings: 24.87 mbar</b>
-<div class="lab-bar" style="background:#38b9aa;width:25.1%"></div>
-
-<div class="metric">
-<b>74.9%</b>
-Reduction in rated section pressure drop
-</div>
-
-<p>The HYSYS tray rating uses 14 ideal trays, rather than the 27 physical trays estimated by the efficiency correlation.</p>
-
-<h3>Choose Your Column</h3>
-<p>You are the process engineer. Which design would you recommend?</p>
-
-<select id="labChoice" onchange="chooseColumn()">
-<option value="0">Clean ethanol-water service</option>
-<option value="1">Fouling-prone feed</option>
-<option value="2">Low pressure drop required</option>
-<option value="3">Frequent inspection and cleaning</option>
-<option value="4">Very low liquid flow</option>
-</select>
-
-<div class="lab-note" id="choiceResult"></div>
-
-<h3>Our Engineering Decision</h3>
-<div class="metric">
-<b>Packed Column</b>
-38 mm metal Pall rings
-</div>
-<p>For our clean ethanol-water separation, packing is recommended because of its lower rated pressure drop and expected lower liquid inventory.</p>
-<p>Final design requires vendor HETP confirmation, suitable liquid distribution and consistent hydraulic rating.</p>
-
-<small>Source: CHE 306 Design Project Report, Sections 3.6, 3.7, 4.6 and 5.4.</small>
-</section>
-
-<script>
-function updateLab(){
-const e=+document.getElementById('labEff').value;
-const h=+document.getElementById('labHetp').value;
-const load=+document.getElementById('labLoad').value;
-const n=Math.ceil(14/(e/100));
-
-document.getElementById('effValue').textContent=e.toFixed(2)+'%';
-document.getElementById('hetpValue').textContent=h.toFixed(2)+' m';
-document.getElementById('trayCount').textContent=n;
-document.getElementById('trayHeight').textContent=((n-1)*.61+4.5).toFixed(2)+' m';
-document.getElementById('packHeight').textContent=(14*h).toFixed(2)+' m';
-document.getElementById('loadValue').textContent=load+'%';
-
-drawLab('trayVisual',n,false,load,h);
-drawLab('packVisual',n,true,load,h);
-
-const msg=document.getElementById('floodMessage');
-
-if(load>=100){
-msg.style.color='#ff8b7b';
-msg.textContent='Illustrative flooding: rising vapor restricts downward liquid flow, increasing liquid accumulation and pressure drop.';
-}else if(load>=85){
-msg.style.color='#f2b84b';
-msg.textContent='Approaching capacity: hydraulic margin decreases as loading increases.';
-}else{
-msg.style.color='#58d6b0';
-msg.textContent='Normal illustrative flow: vapor rises while liquid descends.';
-}
-}
-
-function drawLab(id,n,packed,load,h){
-let s='<rect x="35" y="25" width="90" height="260" rx="30" fill="#1b3944" stroke="#91b5c0" stroke-width="2"/>';
-
-s+='<defs><clipPath id="'+id+'clip"><rect x="37" y="27" width="86" height="256" rx="28"/></clipPath></defs>';
-
-s+='<g clip-path="url(#'+id+'clip)">';
-
+function draw(id,n,packed,loading,h){
+let s=`<defs><clipPath id="${id}clip"><rect x="37" y="27" width="86" height="256" rx="28"/></clipPath></defs>
+<rect x="35" y="25" width="90" height="260" rx="30" fill="#183946" stroke="#91b5c0" stroke-width="2"/>
+<g clip-path="url(#${id}clip)">`;
 if(packed){
 let rows=Math.round(h*38);
 for(let i=0;i<rows;i++){
 for(let j=0;j<5;j++){
-let x=44+j*17;
-let y=250-i*5;
-s+='<ellipse cx="'+x+'" cy="'+y+'" rx="6" ry="3" fill="none" stroke="#9db9b9" transform="rotate('+((i+j)%2?40:-40)+' '+x+' '+y+')"/>';
-}
-}
+let x=44+j*17,y=250-i*5;
+s+=`<ellipse cx="${x}" cy="${y}" rx="6" ry="3" fill="none" stroke="#a2bdc5" transform="rotate(${(i+j)%2?40:-40} ${x} ${y})"/>`;
+}}
 }else{
 for(let i=0;i<n;i++){
 let y=48+i*210/(n-1);
-s+='<path d="M38 '+y+' H122" stroke="#a4bdc4" stroke-width="1.5"/>';
-s+='<rect x="39" y="'+(y-3)+'" width="82" height="3" fill="#38aee8" opacity=".65"/>';
+s+=`<path d="M38 ${y} H122" stroke="#a4bdc4" stroke-width="1.5"/><rect x="39" y="${y-3}" width="82" height="3" fill="#38aee8" opacity=".65"/>`;
+}}
+let flood=Math.max(0,loading-85)*5;
+s+=`<rect x="37" y="${283-flood}" width="86" height="${flood}" fill="#e76f51" opacity=".5"/>`;
+for(let i=0;i<12;i++){
+let x=47+(i%4)*20,y=55+i*18;
+s+=`<circle class="vapor" cx="${x}" cy="${y}" r="3" fill="#efbd65" style="animation-delay:-${i*.22}s"/>
+<circle class="liquid" cx="${x+7}" cy="${y}" r="2.5" fill="#65c9ef" style="animation-delay:-${i*.29}s"/>`;
 }
+s+='</g><text x="80" y="15" text-anchor="middle" fill="#efbd65" font-size="11">Vapor out</text><text x="80" y="302" text-anchor="middle" fill="#65c9ef" font-size="11">Liquid out</text>';
+$(id).innerHTML=s;
 }
-
-let flood=Math.max(0,load-85)*5;
-s+='<rect class="lab-flood" x="37" y="'+(283-flood)+'" width="86" height="'+flood+'"/>';
-
-for(let i=0;i<10;i++){
-let x=47+(i%4)*20;
-let y=70+i*18;
-s+='<circle class="lab-vapor" cx="'+x+'" cy="'+y+'" r="3" fill="#f2b84b" style="animation-delay:-'+(i*.24)+'s"/>';
-s+='<circle class="lab-liquid" cx="'+(x+7)+'" cy="'+y+'" r="2.5" fill="#38aee8" style="animation-delay:-'+(i*.29)+'s"/>';
+function labUpdate(){
+let e=+eff.value,h=+hetp.value,n=Math.ceil(14/(e/100));
+$('ev').textContent=e.toFixed(2)+'%';
+$('hv').textContent=h.toFixed(2)+' m';
+$('labMetrics').innerHTML=cards([
+['Actual trays',n],
+['Tray shell height',((n-1)*.61+4.5).toFixed(2)+' m'],
+['Packed bed height',(14*h).toFixed(2)+' m']
+]);
+draw('tray',n,false,70,h);
+draw('packed',n,true,70,h);
 }
-
-s+='</g>';
-s+='<text x="80" y="15" text-anchor="middle" fill="#f2b84b" font-size="11">Vapor out</text>';
-s+='<text x="80" y="302" text-anchor="middle" fill="#38aee8" font-size="11">Liquid out</text>';
-
-document.getElementById(id).innerHTML=s;
+function floodUpdate(){
+let l=+load.value;
+$('lv').textContent=l+'%';
+draw('ftray',14,false,l,.45);
+draw('fpack',14,true,l,.45);
+$('floodStatus').textContent=l>=100?'Flooding: vapor restricts liquid descent. Liquid accumulation and pressure drop increase.':l>=85?'Approaching illustrative capacity. Hydraulic margin is decreasing.':'Normal illustrative countercurrent flow.';
+$('floodStatus').style.color=l>=100?'#ff9988':l>=85?'#efbd65':'#65d6b5';
 }
-
-function resetLab(){
-document.getElementById('labEff').value=51.99;
-document.getElementById('labHetp').value=.45;
-document.getElementById('labLoad').value=70;
-updateLab();
+function choose(){
+$('decision').textContent=[
+'PACKED — Suitable for clean service and low pressure drop.',
+'TRAY — Generally easier to inspect and clean.',
+'PACKED — Often preferred when pressure drop is critical.',
+'TRAY — Accessible internals simplify maintenance.',
+'CHECK BOTH — Packing needs adequate wetting; trays have minimum hydraulic loading requirements.'
+][+$('choice').value];
 }
-
-function chooseColumn(){
-const answers=[
-'PACKED: Suitable for clean service with low pressure drop.',
-'TRAY: Generally easier to inspect and clean when fouling is expected.',
-'PACKED: Often preferred when pressure drop is a major concern.',
-'TRAY: Accessible internals simplify inspection and maintenance.',
-'CHECK BOTH: Packing requires adequate wetting; trays also have minimum hydraulic loading requirements.'
+function validate(){
+let i=+$('basis').value;
+let rows=[
+[['Parameter','Hand','HYSYS'],['Purity (mol%)','85.00','85.09'],['Distillate (kmol/h)','174.56','174.4'],['Recovery (%)','98.92','98.92'],['Condenser (kW)','9428','9442'],['Reboiler (kW)','9525','9550']],
+[['Diameter','Hand','HYSYS'],['Tray','2.21 m','2.353 m'],['Packed','2.70 m','2.116 m']],
+[['Parameter','Tray','Packed'],['Diameter','2.353 m','2.116 m'],['Rated height','8.534 m','6.30 m'],['Pressure drop','99.09 mbar','24.87 mbar'],['Rated loading','70%','80%']]
+][i];
+$('validationTable').innerHTML='<table>'+rows.map((row,j)=>'<tr>'+row.map(v=>j===0?'<th>'+v+'</th>':'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table><p>'+[
+'Energy duty deviations are below 0.3%.',
+'The hand and HYSYS packed designs use different packing factors.',
+'The tray rating uses 14 ideal trays. A final physical design requires consistent hydraulic rating.'
+][i]+'</p>';
+}
+const quiz=[
+['Condenser cooling fails. What is the main concern?',['Lower pressure','Vapor accumulation and overpressure','Higher tray efficiency'],1,'Loss of condensation can cause pressure buildup. Cooling alarms, heat-input trips and relief protection are important.'],
+['Column differential pressure increases sharply. What could be happening?',['Flooding','Improved separation','Lower vapor loading'],0,'Flooding can increase liquid accumulation, entrainment and pressure drop.'],
+['Reflux flow becomes too low. What is a likely consequence?',['Higher product purity','No change','Off-specification distillate'],2,'Low reflux can reduce separation performance.'],
+['Why is low reboiler liquid level hazardous?',['Dry heating and damage','Better heat transfer','Lower ethanol inventory only'],0,'Insufficient liquid inventory may expose heating surfaces.'],
+['Why is packing recommended for our project?',['It eliminates all fire risks','Lower rated pressure drop and expected lower holdup','It always costs less'],1,'Packing offers advantages for this clean service, but fire risks remain.']
 ];
-document.getElementById('choiceResult').textContent=answers[document.getElementById('labChoice').value];
+let q=0,score=0,answered=false;
+function showQuestion(){
+answered=false;
+$('next').disabled=true;
+$('feedback').textContent='Select your answer.';
+if(q>=quiz.length){
+$('progress').textContent='CHALLENGE COMPLETE';
+$('question').textContent='Your score: '+score+' / '+quiz.length;
+$('answers').innerHTML='';
+$('feedback').textContent=score===quiz.length?'Excellent engineering judgment!':'Review the explanations and try again.';
+return;
 }
-
-['labEff','labHetp','labLoad'].forEach(id=>{
-document.getElementById(id).addEventListener('input',updateLab);
+$('progress').textContent='QUESTION '+(q+1)+' / '+quiz.length+' | SCORE '+score;
+$('question').textContent=quiz[q][0];
+$('answers').innerHTML=quiz[q][1].map((a,i)=>`<button class="answer" onclick="answer(${i})">${a}</button>`).join('');
+}
+function answer(i){
+if(answered||q>=quiz.length)return;
+answered=true;
+let correct=quiz[q][2];
+if(i===correct)score++;
+$('feedback').textContent=(i===correct?'Correct! ':'Not quite. ')+quiz[q][3];
+document.querySelectorAll('.answer').forEach((b,j)=>{
+b.disabled=true;
+if(j===correct)b.style.background='#236d59';
+else if(j===i)b.style.background='#923f38';
 });
-
-updateLab();
-chooseColumn();
+$('next').disabled=false;
+}
+function nextQuestion(){if(answered){q++;showQuestion();}}
+function restart(){q=0;score=0;showQuestion();}
+r.oninput=f.oninput=simulate;
+eff.oninput=hetp.oninput=labUpdate;
+load.oninput=floodUpdate;
+simulate();
+labUpdate();
+floodUpdate();
+choose();
+validate();
+restart();
 </script>
-
 </body>
 </html>
