@@ -1,0 +1,175 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beyond Distillation | CHE 306</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101e25;color:#eef4ef;font:16px system-ui}
+main,header{max-width:1000px;margin:auto;padding:24px}
+h1{font-size:48px;line-height:1}
+h2{color:#f2b84b}
+p{color:#b9c9cc;line-height:1.6}
+section{background:#192c34;border:1px solid #38505a;border-radius:16px;padding:20px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.metric{background:#223b44;padding:16px;border-radius:10px}
+.metric b{display:block;font-size:25px;color:#f2b84b}
+input{width:100%;accent-color:#f2b84b}
+button,select{padding:12px;background:#f2b84b;color:#102028;border:0;border-radius:7px;font:inherit;max-width:100%}
+svg{width:100%;background:#f8f6ee;border-radius:10px}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:12px 4px;border-bottom:1px solid #38505a}
+</style>
+</head>
+<body>
+<header>
+<small>KFUPM | CHE 306 | TERM 261</small>
+<h1>Beyond Distillation<span style="color:#f2b84b">.</span></h1>
+<p>Two designs. One separation. Which would you choose?</p>
+<div class="grid">
+<div class="metric"><b>98.92%</b>Ethanol recovery</div>
+<div class="metric"><b>85.09%</b>HYSYS purity (mol%)</div>
+<div class="metric"><b>74.9%</b>Lower rated pressure drop with packing</div>
+</div>
+</header>
+<main>
+<section>
+<h2>01 / Interactive Design Simulator</h2>
+<p>Ethanol-water separation at 1 atm. Saturated liquid feed with 30 mol% ethanol. Product targets: 85 and 0.5 mol% ethanol.</p>
+<label>Reflux ratio: <b id="rv"></b></label>
+<input id="r" type="range" min="1" max="10" step="0.1" value="4">
+<label>Feed flow: <b id="fv"></b> kmol/h</label>
+<input id="f" type="range" min="100" max="900" step="25" value="500">
+<button onclick="r.value=4;f.value=500;update()">Reset design</button>
+<p id="status"></p>
+<svg id="plot" viewBox="0 0 540 500"></svg>
+<p>Blue: VLE | Orange: Rectifying | Green: Stripping | Purple: Feed | Red: Stages</p>
+<div class="grid" id="metrics"></div>
+<p>Based on Wankat VLE data, constant molar overflow and fixed stream enthalpies. Changed cases are hand-model estimates, not new HYSYS simulations.</p>
+</section>
+<section>
+<h2>02 / Tray vs. Packed</h2>
+<select id="basis" onchange="compare()">
+<option>HYSYS rating</option>
+<option>Hand calculations</option>
+</select>
+<div id="comparison"></div>
+<p>Recommended: 38 mm metal Pall rings for clean ethanol-water service. Confirm HETP with vendor data.</p>
+</section>
+<section>
+<h2>03 / Simulation Validation</h2>
+<table>
+<tr><th>Parameter</th><th>Hand</th><th>HYSYS</th></tr>
+<tr><td>Distillate (kmol/h)</td><td>174.56</td><td>174.4</td></tr>
+<tr><td>Purity (mol%)</td><td>85.00</td><td>85.09</td></tr>
+<tr><td>Condenser (kW)</td><td>9428</td><td>9442</td></tr>
+<tr><td>Reboiler (kW)</td><td>9525</td><td>9550</td></tr>
+</table>
+<p>NRTL property package. Energy duty deviations below 0.3%.</p>
+</section>
+<section>
+<h2>04 / Safety Challenge</h2>
+<p>What happens when operating conditions change?</p>
+<select id="scenario" onchange="safety()">
+<option>Condenser cooling failure</option>
+<option>High differential pressure</option>
+<option>Low reflux flow</option>
+<option>Low reboiler level</option>
+<option>Overhead leak</option>
+</select>
+<div id="hazard"></div>
+<p>Educational scenarios only.</p>
+</section>
+<section>
+<h2>Project Team</h2>
+<p>Raneem Altalhi<br>Zahra Alhajjaj<br>Rawan Alotaibi<br>Arwa Alshehri</p>
+<p>Instructor: Dr. Basim Abussaud</p>
+<p>Source: CHE 306 Design Project Report and Wankat, Separation Process Engineering, 3rd ed., Table 2-1.</p>
+</section>
+</main>
+<script>
+const r=document.getElementById('r');
+const f=document.getElementById('f');
+const xs=[0,.019,.0721,.0966,.1238,.1661,.2337,.2608,.3273,.3965,.5198,.5732,.6763,.7472,.8943,1];
+const ys=[0,.17,.3891,.4375,.4704,.5089,.5445,.558,.5826,.6122,.6599,.6841,.7385,.7815,.8943,1];
+function interp(t,a,b){
+let i=1;
+while(i<a.length-1&&t>a[i])i++;
+return b[i-1]+(t-a[i-1])*(b[i]-b[i-1])/(a[i]-a[i-1]);
+}
+const X=x=>55+420*x,Y=y=>450-420*y;
+function line(a,b,c,d,color,w=2){
+return `<line x1="${X(a)}" y1="${Y(b)}" x2="${X(c)}" y2="${Y(d)}" stroke="${color}" stroke-width="${w}"/>`;
+}
+function update(){
+let R=+r.value,F=+f.value;
+let D=F*.295/.845,B=F-D,V=(R+1)*D,L=R*D;
+let rect=x=>(R*x+.85)/(R+1);
+let strip=x=>((L+F)*x-B*.005)/V;
+document.getElementById('rv').textContent=R.toFixed(1);
+document.getElementById('fv').textContent=F;
+let s='';
+for(let i=0;i<=10;i++){
+let t=i/10;
+s+=line(t,0,t,1,'#ddd',1)+line(0,t,1,t,'#ddd',1);
+s+=`<text x="${X(t)}" y="468" text-anchor="middle" font-size="11">${t.toFixed(1)}</text>`;
+s+=`<text x="45" y="${Y(t)+4}" text-anchor="end" font-size="11">${t.toFixed(1)}</text>`;
+}
+s+=line(0,0,1,1,'#777',1);
+for(let i=1;i<xs.length;i++)s+=line(xs[i-1],ys[i-1],xs[i],ys[i],'#1565a8',3);
+s+=line(.3,rect(.3),.85,.85,'#d87916');
+s+=line(.005,.005,.3,rect(.3),'#20854b');
+s+=line(.3,0,.3,rect(.3),'#7952a0');
+let feasible=[.005,.3,.85,...xs.filter(x=>x>.005&&x<.85)].every(x=>interp(x,xs,ys)>(x>=.3?rect(x):strip(x)));
+let n=0,feed=0,y=.85,x=.85;
+if(feasible){
+while(x>.005&&n<500){
+let nx=interp(y,ys,xs);
+n++;
+s+=line(x,y,nx,y,'#b62e40',1.5);
+if(nx<.3&&!feed)feed=n;
+if(nx<=.005){x=nx;break;}
+let ny=nx>=.3?rect(nx):strip(nx);
+s+=line(nx,y,nx,ny,'#b62e40',1.5);
+x=nx;y=ny;
+}}
+let ok=feasible&&x<=.005;
+document.getElementById('plot').innerHTML=s+'<text x="265" y="490" text-anchor="middle" font-size="13">Liquid ethanol mole fraction</text><text transform="translate(13 240) rotate(-90)" text-anchor="middle" font-size="13">Vapor ethanol mole fraction</text>';
+document.getElementById('status').textContent=ok?'Feasible separation under the hand model.':'Target not reached. Increase reflux.';
+let qc=V*38888/3600;
+let qr=qc+(D*5687+B*5572-F*4912)/3600;
+let vals=[
+['Distillate',D.toFixed(2)+' kmol/h'],
+['Bottoms',B.toFixed(2)+' kmol/h'],
+['Recovery',(100*D*.85/(F*.3)).toFixed(2)+'%'],
+['Equilibrium stages incl. reboiler',ok?n:'N/A'],
+['Feed stage',ok?feed:'N/A'],
+['Actual trays',ok?Math.ceil((n-1)/.5199):'N/A'],
+['Packing height',ok?((n-1)*.45).toFixed(2)+' m':'N/A'],
+['Condenser duty',ok?qc.toFixed(0)+' kW':'N/A'],
+['Reboiler duty',ok?qr.toFixed(0)+' kW':'N/A']
+];
+document.getElementById('metrics').innerHTML=vals.map(([a,b])=>`<div class="metric"><b>${b}</b>${a}</div>`).join('');
+}
+function compare(){
+let h=document.getElementById('basis').selectedIndex===0;
+document.getElementById('comparison').innerHTML=h?
+'<table><tr><th>Metric</th><th>Tray</th><th>Packed</th></tr><tr><td>Diameter</td><td>2.353 m</td><td>2.116 m</td></tr><tr><td>Rated height</td><td>8.534 m</td><td>6.30 m</td></tr><tr><td>Pressure drop</td><td>99.09 mbar</td><td>24.87 mbar</td></tr><tr><td>Loading</td><td>70%</td><td>80%</td></tr></table><p>Rating uses 14 ideal trays, not 27 actual trays.</p>':
+'<table><tr><th>Metric</th><th>Tray</th><th>Packed</th></tr><tr><td>Diameter</td><td>2.21 m</td><td>2.70 m</td></tr><tr><td>Height</td><td>20.4 m total</td><td>6.30 m bed</td></tr><tr><td>Contacting</td><td>27 trays</td><td>14 equivalent stages</td></tr></table><p>Different packing factors were used in hand and HYSYS sizing. Total shell and bed heights are not directly comparable.</p>';
+}
+function safety(){
+let a=[
+['Vapor accumulation and high pressure','Cooling-flow alarm, heat-input trip and pressure relief'],
+['Flooding and entrainment','Differential-pressure alarm and load control'],
+['Off-specification distillate','Low-flow alarm'],
+['Dry heating and equipment damage','Low-level alarm and heat-input trip'],
+['Flammable ethanol vapor release','Leak detection, ventilation and ignition control']
+][document.getElementById('scenario').selectedIndex];
+document.getElementById('hazard').innerHTML=`<h3>Consequence: ${a[0]}</h3><p>Safeguards: ${a[1]}</p>`;
+}
+r.oninput=f.oninput=update;
+update();compare();safety();
+</script>
+</body>
+</html>
